@@ -1,0 +1,22 @@
+<!-- Session 6 - Exercise 10: my own component -->
+<app-carte-profil />
+
+<h1>{{ title() }}</h1>
+<p>Enrolled: {{ students().length }}</p>
+<!-- Session 7 - Exercise 6 -->
+<p>Class average: {{ classAverage().toFixed(2) }}/20</p>
+
+<!-- Session 7 - Step 6 + Exercises 7 and 9 -->
+<input #field placeholder="Student name" (keyup.enter)="add(field)" />
+<button (click)="add(field)" [disabled]="students().length >= 5">Add</button>
+
+<!-- Session 7 - Step 8 + Exercise 8 -->
+<div class="liste">
+  @for (e of students(); track e.id) {
+    <app-carte [student]="e" (removeClick)="remove($event)" (bonus)="addPoint($event)" />
+  } @empty {
+    <p>No student enrolled.</p>
+  }
+</div>
+
+<router-outlet />

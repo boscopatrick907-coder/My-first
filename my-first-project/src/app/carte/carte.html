@@ -1,0 +1,21 @@
+<div class="carte" [class.failed]="student().average < 10">
+  <h2>{{ student().name }}</h2>
+  @switch (student().major) {
+    @case ('SE') { <p>Software Engineering</p> }
+    @case ('NS') { <p>Networks and Systems</p> }
+    @case ('AI') { <p>Artificial Intelligence</p> }
+  }
+  <p>Average: {{ student().average }}/20</p>
+  <!-- Session 7 - Exercise 10: honours -->
+  @if (student().average >= 16) {
+    <p>Honours: Very good</p>
+  } @else if (student().average >= 14) {
+    <p>Honours: Good</p>
+  } @else if (student().average >= 10) {
+    <p>Pass</p>
+  } @else {
+    <p>Fail</p>
+  }
+  <button (click)="onRemove()">Remove</button>
+  <button (click)="onBonus()">+1</button>
+</div>

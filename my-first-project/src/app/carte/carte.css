@@ -1,0 +1,10 @@
+.carte {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 4px 16px 12px;
+  width: 220px;
+}
+.failed {
+  border-color: #c0392b;
+  color: #c0392b;
+}
