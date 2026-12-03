@@ -2,20 +2,42 @@
 <app-carte-profil />
 
 <h1>{{ title() }}</h1>
-<p>Enrolled: {{ students().length }}</p>
-<!-- Session 7 - Exercise 6 -->
-<p>Class average: {{ classAverage().toFixed(2) }}/20</p>
+
+<!-- Session 8 - Step 3 + Exercise 6: statistics -->
+<p>
+  Enrolled: {{ students().length }}
+  — Passed: {{ passCount() }}
+  — Failed: {{ failCount() }}
+  — Average: {{ classAverage().toFixed(2) }}
+</p>
+
+<!-- Session 8 - Exercise 8: top student -->
+@if (top(); as m) {
+  <p>Top student: {{ m.name }} ({{ m.average }}/20)</p>
+}
 
 <!-- Session 7 - Step 6 + Exercises 7 and 9 -->
 <input #field placeholder="Student name" (keyup.enter)="add(field)" />
 <button (click)="add(field)" [disabled]="students().length >= 5">Add</button>
+<!-- Session 8 - Exercise 10 -->
+<button (click)="reset()">Reset</button>
 
-<!-- Session 7 - Step 8 + Exercise 8 -->
+<!-- Session 8 - Steps 1 and 4 + Exercise 7 -->
+<p>
+  <input #query placeholder="Search a name" (input)="search.set(query.value)" />
+  <button (click)="clear(query)">Clear</button>
+  <label>
+    <input #failedBox type="checkbox" (change)="failedOnly.set(failedBox.checked)" />
+    Failed only
+  </label>
+</p>
+
+<!-- Session 8 - Step 2: filtered list -->
 <div class="liste">
-  @for (e of students(); track e.id) {
+  @for (e of filteredStudents(); track e.id) {
     <app-carte [student]="e" (removeClick)="remove($event)" (bonus)="addPoint($event)" />
   } @empty {
-    <p>No student enrolled.</p>
+    <p>No student found.</p>
   }
 </div>
 

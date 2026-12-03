@@ -1,6 +1,6 @@
-# TypeScript & Angular — Sessions 6 and 7: my work
+# TypeScript & Angular — Sessions 6, 7 and 8: my work
 
-The Angular 22 app in this folder covers both sessions. I start from Session 6 (project and first component) and then build the Session 7 "Class directory" project, steps 1–8 plus hands-on exercises 6–10.
+The Angular 22 app in this folder covers three sessions. I start from Session 6 (project and first component), build the Session 7 "Class directory" project (steps 1–8, exercises 6–10), then add Session 8 reactivity: search, filters, statistics and saving (steps 1–6, exercises 6–10).
 
 ## Run it
 
@@ -24,6 +24,14 @@ ng test --watch=false
 | S7 #8: +1 button | `bonus = output<number>()` in `carte.ts`; `addPoint()` in `app.ts` |
 | S7 #9: class is full | `[disabled]="students().length >= 5"` in `app.html` |
 | S7 #10: honours | `@if / @else if` chain in `carte/carte.html` |
+| S8 steps 1–4: search, filtered list, statistics, failed only | `search`, `failedOnly`, `filteredStudents`, `passCount`, `classAverage` in `app.ts` |
+| S8 step 5: `passed` computed | `carte/carte.ts` and `carte/carte.html` |
+| S8 step 6: saving | `effect()` + `localStorage` in the `App` constructor |
+| S8 #6: failed count | `failCount` in `app.ts` ("Failed: 1") |
+| S8 #7: Clear button | `clear(query)` in `app.ts` / `app.html` |
+| S8 #8: top student | `top` computed + `@if (top(); as m)` |
+| S8 #9: console log | second `effect()` in the constructor |
+| S8 #10: reset | `INITIAL_CLASS` constant + `reset()` + Reset button |
 
 ---
 
@@ -67,3 +75,20 @@ Angular itself is written in TypeScript, and you write your app in TypeScript to
 
 **5. `input()` / `output()` between App and Carte**
 `input()` brings data down from parent to child: App passes each `Student` with `[student]="e"`. `output()` sends events up from child to parent: Carte emits `removeClick` or `bonus` with an id. Carte doesn't change the list because the list belongs to App, in its `students` signal. If App is the only place that changes the data, the data has one source of truth, Carte stays reusable and only displays its data, and the counter and average stay correct.
+
+## Session 8 — theory
+
+**1. `set()` vs `update()`**
+`set(v)` replaces the value with a new one, without looking at the old one: `search.set(query.value)`. `update(f)` computes the new value from the old one: `students.update((list) => list.filter((e) => e.id !== id))`.
+
+**2. A property changed by `setInterval` stays at 0**
+The project is zoneless: Angular no longer watches timers or requests, so nothing tells it that a plain property changed. It only redraws after a template event (a click) or when a signal read by the template changes. The fix is to make the property a signal, `seconds = signal(0)`, change it with `this.seconds.update((n) => n + 1)`, and read `{{ seconds() }}` in the template.
+
+**3. Why `this.passCount.set(5)` doesn't compile**
+`computed()` returns a read-only `Signal<number>`, which has no `set()` or `update()`. Its value always comes from the signals it reads. You get **TS2339: Property 'set' does not exist on type 'Signal<number>'**. To change it, you change the signals it depends on (`students`).
+
+**4. When is `filteredStudents` recomputed?**
+When one of the signals it reads changes, and only the next time someone reads it (the result is cached in between). At the end of step 4 its three dependencies are `search()`, `students()` and `failedOnly()`.
+
+**5. `computed` vs `effect`**
+`computed` derives a value from other signals; it is read-only and cached. `effect` runs an action outside the view (saving to `localStorage`, logging) every time a signal it reads changes, and returns nothing. `passCount` is a value, so `computed` is the right tool. With an `effect` you would need an extra signal that the effect writes into, which is more code, can run in the wrong order or loop, and makes the value writable from anywhere.

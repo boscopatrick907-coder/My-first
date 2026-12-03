@@ -1,4 +1,4 @@
-<div class="carte" [class.failed]="student().average < 10">
+<div class="carte" [class.failed]="!passed()">
   <h2>{{ student().name }}</h2>
   @switch (student().major) {
     @case ('SE') { <p>Software Engineering</p> }
@@ -6,12 +6,12 @@
     @case ('AI') { <p>Artificial Intelligence</p> }
   }
   <p>Average: {{ student().average }}/20</p>
-  <!-- Session 7 - Exercise 10: honours -->
+  <!-- Session 7 - Exercise 10 (honours), using passed() from Session 8 - Step 5 -->
   @if (student().average >= 16) {
     <p>Honours: Very good</p>
   } @else if (student().average >= 14) {
     <p>Honours: Good</p>
-  } @else if (student().average >= 10) {
+  } @else if (passed()) {
     <p>Pass</p>
   } @else {
     <p>Fail</p>

@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { Student } from '../student';
 
 @Component({
@@ -12,6 +12,9 @@ export class Carte {
   removeClick = output<number>();
   // Session 7 - Exercise 8
   bonus = output<number>();
+
+  // Session 8 - Step 5: the pass rule in one place
+  passed = computed(() => this.student().average >= 10);
 
   onRemove() {
     this.removeClick.emit(this.student().id);
