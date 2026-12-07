@@ -1,8 +1,14 @@
 import { Component, computed, input, output } from '@angular/core';
+import { DecimalPipe, UpperCasePipe } from '@angular/common';
 import { Student } from '../student';
+import { HonoursPipe } from '../honours-pipe';
+import { InitialsPipe } from '../initials-pipe';
+import { TruncatePipe } from '../truncate-pipe';
+import { Highlight } from '../highlight';
+import { Selection } from '../selection';
 
 @Component({
-  imports: [],
+  imports: [UpperCasePipe, DecimalPipe, HonoursPipe, InitialsPipe, TruncatePipe, Highlight, Selection],
   selector: 'app-carte',
   styleUrl: './carte.css',
   templateUrl: './carte.html',
@@ -10,10 +16,7 @@ import { Student } from '../student';
 export class Carte {
   student = input.required<Student>();
   removeClick = output<number>();
-  // Session 7 - Exercise 8
   bonus = output<number>();
-
-  // Session 8 - Step 5: the pass rule in one place
   passed = computed(() => this.student().average >= 10);
 
   onRemove() {

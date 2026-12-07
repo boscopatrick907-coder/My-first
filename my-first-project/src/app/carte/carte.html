@@ -1,21 +1,14 @@
-<div class="carte" [class.failed]="!passed()">
-  <h2>{{ student().name }}</h2>
+<div class="carte" appHighlight appSelection
+     [color]="passed() ? '#e8f5e9' : '#fdecea'"
+     [class.failed]="!passed()">
+  <h2>{{ student().name | truncate:8 | uppercase }} ({{ student().name | initials }})</h2>
   @switch (student().major) {
     @case ('SE') { <p>Software Engineering</p> }
     @case ('NS') { <p>Networks and Systems</p> }
     @case ('AI') { <p>Artificial Intelligence</p> }
   }
-  <p>Average: {{ student().average }}/20</p>
-  <!-- Session 7 - Exercise 10 (honours), using passed() from Session 8 - Step 5 -->
-  @if (student().average >= 16) {
-    <p>Honours: Very good</p>
-  } @else if (student().average >= 14) {
-    <p>Honours: Good</p>
-  } @else if (passed()) {
-    <p>Pass</p>
-  } @else {
-    <p>Fail</p>
-  }
+  <p>Average: {{ student().average | number:'1.2-2' }}/20</p>
+  <p>{{ student().average | honours }}</p>
   <button (click)="onRemove()">Remove</button>
   <button (click)="onBonus()">+1</button>
 </div>

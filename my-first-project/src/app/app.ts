@@ -1,4 +1,5 @@
 import { Component, computed, effect, signal } from '@angular/core';
+import { CurrencyPipe, DatePipe, DecimalPipe, JsonPipe, PercentPipe } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { Student } from './student';
 import { Carte } from './carte/carte';
@@ -12,7 +13,16 @@ const INITIAL_CLASS: Student[] = [
 ];
 
 @Component({
-  imports: [RouterOutlet, Carte, CarteProfil],
+  imports: [
+    RouterOutlet,
+    Carte,
+    CarteProfil,
+    DecimalPipe,
+    PercentPipe,
+    CurrencyPipe,
+    DatePipe,
+    JsonPipe,
+  ],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -43,6 +53,16 @@ export class App {
     const total = list.reduce((s, e) => s + e.average, 0);
     return total / list.length;
   });
+
+  // Session 9 - Step 3: pass rate (0 to 1) and fees (450,000 FCFA per student)
+  passRate = computed(() => {
+    const total = this.students().length;
+    return total === 0 ? 0 : this.passCount() / total;
+  });
+  totalFees = computed(() => this.students().length * 450000);
+
+  // Session 9 - Step 4: months start at 0, so 9 = October
+  startDate = new Date(2026, 9, 5);
 
   // Session 8 - Exercise 6: number of failed students
   failCount = computed(() => this.students().filter((e) => e.average < 10).length);

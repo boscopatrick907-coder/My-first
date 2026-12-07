@@ -3,12 +3,21 @@
 
 <h1>{{ title() }}</h1>
 
+<!-- Session 9 - Step 4: date pipe -->
+<p>Term starts: {{ startDate | date:'fullDate' }}</p>
+
 <!-- Session 8 - Step 3 + Exercise 6: statistics -->
 <p>
   Enrolled: {{ students().length }}
   — Passed: {{ passCount() }}
   — Failed: {{ failCount() }}
-  — Average: {{ classAverage().toFixed(2) }}
+  — Average: {{ classAverage() | number:'1.2-2' }}
+</p>
+
+<!-- Session 9 - Step 3 + Exercise 10: percent and currency pipes -->
+<p>
+  Pass rate: {{ passRate() | percent }}
+  — Fees: {{ totalFees() | currency:'XAF':'code' }}
 </p>
 
 <!-- Session 8 - Exercise 8: top student -->
@@ -40,5 +49,8 @@
     <p>No student found.</p>
   }
 </div>
+
+<!-- Session 9 - Exercise 6: debug with the json pipe -->
+<pre>{{ students() | json }}</pre>
 
 <router-outlet />

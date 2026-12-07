@@ -22,6 +22,9 @@ describe('Carte', () => {
 
   it('should show the honours label', () => {
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.textContent).toContain('Honours: Good');
+    expect(el.textContent).toContain('Good');
+    expect(el.textContent).toContain('15.50');
+    expect(el.textContent).toContain('ADA LOVE…');
+    expect(el.textContent).toContain('(AL)');
   });
 });

@@ -1,6 +1,6 @@
-# TypeScript & Angular — Sessions 6, 7 and 8: my work
+# TypeScript & Angular — Sessions 6 to 9: my work
 
-The Angular 22 app in this folder covers three sessions. I start from Session 6 (project and first component), build the Session 7 "Class directory" project (steps 1–8, exercises 6–10), then add Session 8 reactivity: search, filters, statistics and saving (steps 1–6, exercises 6–10).
+The Angular 22 app in this folder covers three sessions. I start from Session 6 (project and first component), build the Session 7 "Class directory" project (steps 1–8, exercises 6–10), then add Session 8 reactivity: search, filters, statistics and saving (steps 1–6, exercises 6–10). Session 9 formats the display with pipes, the Cameroonian locale and two directives (steps 1–7, exercises 6–10).
 
 ## Run it
 
@@ -32,6 +32,17 @@ ng test --watch=false
 | S8 #8: top student | `top` computed + `@if (top(); as m)` |
 | S8 #9: console log | second `effect()` in the constructor |
 | S8 #10: reset | `INITIAL_CLASS` constant + `reset()` + Reset button |
+| S9 step 1: `uppercase`, `number:'1.2-2'` | `carte/carte.html`, average in `app.html` |
+| S9 step 2: locale `en-CM` | `registerLocaleData` + `LOCALE_ID` in `app.config.ts` |
+| S9 step 3: `percent`, `currency` | `passRate`, `totalFees` in `app.ts`; second `<p>` in `app.html` |
+| S9 step 4: `date:'fullDate'` | `startDate` in `app.ts` ("Monday, 5 October 2026") |
+| S9 step 5: custom pipe | `honours-pipe.ts`, used in `carte/carte.html` |
+| S9 steps 6–7: hover directive with a colour input | `highlight.ts`; `appHighlight [color]` on the card |
+| S9 #6: `json` pipe | `<pre>{{ students() \| json }}</pre>` at the bottom of `app.html` |
+| S9 #7: initials pipe | `initials-pipe.ts` ("(AL)", "(AT)", "(GH)") |
+| S9 #8: truncate pipe, chained | `truncate-pipe.ts`; `truncate:8 \| uppercase` in the card's `<h2>` |
+| S9 #9: click-to-select directive | `selection.ts`; `appSelection` on the card |
+| S9 #10: currency code | `currency:'XAF':'code'` in `app.html` ("XAF1,350,000") |
 
 ---
 
@@ -92,3 +103,20 @@ When one of the signals it reads changes, and only the next time someone reads i
 
 **5. `computed` vs `effect`**
 `computed` derives a value from other signals; it is read-only and cached. `effect` runs an action outside the view (saving to `localStorage`, logging) every time a signal it reads changes, and returns nothing. `passCount` is a value, so `computed` is the right tool. With an `effect` you would need an extra signal that the effect writes into, which is more code, can run in the wrong order or loop, and makes the value writable from anywhere.
+
+## Session 9 — theory
+
+**1. Does a pipe change the value stored in the class?**
+No. A pipe only changes what is displayed. With `{{ student().name | uppercase }}` the card shows "ADA LOVELACE", but `student().name` is still "Ada Lovelace": the search, `localStorage` and the `json` dump at the bottom of the page all still see the original name.
+
+**2. `number:'1.2-2'`**
+At least 1 digit before the decimal point, and at least 2 and at most 2 digits after it. `{{ 7 | number:'1.2-2' }}` shows **7.00** in en-CM.
+
+**3. Error NG8004**
+The template uses a pipe that the standalone component didn't import ("No pipe found with name 'uppercase'"). The fix has two parts: the TypeScript `import { UpperCasePipe } from '@angular/common';` at the top of the file, and `UpperCasePipe` in the `imports: [...]` array of `@Component`.
+
+**4. Component, attribute directive, pipe**
+A component (`@Component`) is a piece of the page with its own template: `<app-carte>`. An attribute directive (`@Directive`) adds behaviour to an existing element, without a template: `<div appHighlight>`. A pipe (`@Pipe`) transforms a value for display: `{{ x | honours }}`. A component is really a directive that has a template.
+
+**5. `'(mouseenter)'` and `'[style.background]'` in `host`**
+`'(mouseenter)'` listens for the mouse entering the host element (the element carrying the directive) and runs `active.set(true)`. `'[style.background]'` binds the host's CSS `background` to an expression: the colour while `active()` is true, nothing otherwise. Because `active` is a signal, the background updates as soon as it changes.
