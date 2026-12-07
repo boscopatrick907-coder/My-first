@@ -1,6 +1,7 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { DecimalPipe, UpperCasePipe } from '@angular/common';
 import { Student } from '../student';
+import { Directory } from '../directory';
 import { HonoursPipe } from '../honours-pipe';
 import { InitialsPipe } from '../initials-pipe';
 import { TruncatePipe } from '../truncate-pipe';
@@ -15,15 +16,17 @@ import { Selection } from '../selection';
 })
 export class Carte {
   student = input.required<Student>();
-  removeClick = output<number>();
-  bonus = output<number>();
   passed = computed(() => this.student().average >= 10);
 
+  // Session 10 - Step 5: no more output(), the card calls the service itself
+  private readonly directory = inject(Directory);
+
   onRemove() {
-    this.removeClick.emit(this.student().id);
+    this.directory.remove(this.student().id);
   }
 
-  onBonus() {
-    this.bonus.emit(this.student().id);
+  // Session 10 - Exercise 10: -1 / +1 buttons
+  changeAverage(delta: number) {
+    this.directory.changeAverage(this.student().id, delta);
   }
 }

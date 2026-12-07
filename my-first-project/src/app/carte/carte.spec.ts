@@ -27,4 +27,9 @@ describe('Carte', () => {
     expect(el.textContent).toContain('ADA LOVE…');
     expect(el.textContent).toContain('(AL)');
   });
+
+  it('should show Remove, −1 and +1 buttons', async () => {
+    const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll('button');
+    expect(buttons.length).toBe(3);
+  });
 });

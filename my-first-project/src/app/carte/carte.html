@@ -10,5 +10,6 @@
   <p>Average: {{ student().average | number:'1.2-2' }}/20</p>
   <p>{{ student().average | honours }}</p>
   <button (click)="onRemove()">Remove</button>
-  <button (click)="onBonus()">+1</button>
+  <button (click)="changeAverage(-1)">−1</button>
+  <button (click)="changeAverage(1)">+1</button>
 </div>

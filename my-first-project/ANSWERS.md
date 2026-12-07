@@ -1,6 +1,6 @@
-# TypeScript & Angular — Sessions 6 to 9: my work
+# TypeScript & Angular — Sessions 6 to 10: my work
 
-The Angular 22 app in this folder covers three sessions. I start from Session 6 (project and first component), build the Session 7 "Class directory" project (steps 1–8, exercises 6–10), then add Session 8 reactivity: search, filters, statistics and saving (steps 1–6, exercises 6–10). Session 9 formats the display with pipes, the Cameroonian locale and two directives (steps 1–7, exercises 6–10).
+The Angular 22 app in this folder covers three sessions. I start from Session 6 (project and first component), build the Session 7 "Class directory" project (steps 1–8, exercises 6–10), then add Session 8 reactivity: search, filters, statistics and saving (steps 1–6, exercises 6–10). Session 9 formats the display with pipes, the Cameroonian locale and two directives (steps 1–7, exercises 6–10). Session 10 moves the data and its rules into a `Directory` service that App, Statistics, Counter and every card inject (steps 1–5, exercises 6–10).
 
 ## Run it
 
@@ -42,7 +42,17 @@ ng test --watch=false
 | S9 #7: initials pipe | `initials-pipe.ts` ("(AL)", "(AT)", "(GH)") |
 | S9 #8: truncate pipe, chained | `truncate-pipe.ts`; `truncate:8 \| uppercase` in the card's `<h2>` |
 | S9 #9: click-to-select directive | `selection.ts`; `appSelection` on the card |
-| S9 #10: currency code | `currency:'XAF':'code'` in `app.html` ("XAF1,350,000") |
+| S9 #10: currency code | `currency:'XAF':'code'` (now in `statistics/statistics.html`) |
+| S10 step 1: the service | `directory.ts` (`@Service()`); App uses `inject(Directory)` |
+| S10 step 2: protect the data | `private readonly data` + `students = this.data.asReadonly()` |
+| S10 step 3: computations in the service | `passCount`, `failCount`, `classAverage`, `passRate`, `totalFees` in `directory.ts` |
+| S10 step 4: a 2nd component shares it | `statistics/` (`<app-statistics />` in `app.html`) |
+| S10 step 5: the card uses the service | `carte.ts`: no more `output()`, `onRemove()` calls `directory.remove()` |
+| S10 #6: remove all | `clear()` in `directory.ts`; "Remove all" button in `app.html` |
+| S10 #7: top student | `top` computed in `directory.ts`; `@if (directory.top(); as m)` in `statistics.html` |
+| S10 #8: a service that uses another one | `logbook.ts`; Directory records "Added: …" / "Removed: …"; "History" list in `app.html` |
+| S10 #9: two counters | `counter/`; `<app-counter />` above and below the list |
+| S10 #10: change an average | `changeAverage(id, delta)` in `directory.ts` (0 to 20); −1 / +1 buttons on the card (they replace the Session 7 `bonus` output) |
 
 ---
 
@@ -120,3 +130,20 @@ A component (`@Component`) is a piece of the page with its own template: `<app-c
 
 **5. `'(mouseenter)'` and `'[style.background]'` in `host`**
 `'(mouseenter)'` listens for the mouse entering the host element (the element carrying the directive) and runs `active.set(true)`. `'[style.background]'` binds the host's CSS `background` to an expression: the colour while `active()` is true, nothing otherwise. Because `active` is a signal, the background updates as soon as it changes.
+
+## Session 10 — theory
+
+**1. Why move the student list from App to a service?**
+App is a display component; the list and its rules (add, remove, statistics, saving) are data and business logic. In a service, any component can use them directly with `inject()`, instead of receiving the list through `input()` and sending actions back through `output()`. In this project, **Statistics** reads the figures and **Carte** removes a student or changes an average by itself (Counter benefits too).
+
+**2. What does `@Service()` do?**
+It declares a class as a service: Angular creates a single instance of it for the whole application, and gives that instance to whoever calls `inject()`. Before Angular 22 the same thing was written `@Injectable({ providedIn: 'root' })`.
+
+**3. Where can `inject()` be called?**
+Only in an injection context: a field initializer (`directory = inject(Directory)`), a constructor, a factory function or a function passed to `runInInjectionContext`. A method such as `add()` runs later, when the user clicks, after Angular has finished building the component, so there is no injection context any more and Angular throws **NG0203** at runtime (the code still compiles).
+
+**4. `private` and `asReadonly()` in Directory**
+`private` hides the writable signal `data`, so only the service's own methods can call `set()`/`update()`. `asReadonly()` publishes a read-only version, `students`, that components can read but not change: they must go through `add()`, `remove()`, `changeAverage()`… If App calls `this.directory.students.set([])` it doesn't compile: **TS2339: Property 'set' does not exist on type 'Signal<Student[]>'**.
+
+**5. App, Statistics and three cards inject Directory: how many instances?**
+**One**: `@Service()` makes it a singleton, and every `inject(Directory)` returns that same object. You can check in the browser: add a student and both counters, the statistics and the list all change at the same moment; click Remove on a card and the figures change too. (In `directory.spec.ts`, the test "should be the same instance everywhere" checks `TestBed.inject(Directory)` twice with `toBe`.)

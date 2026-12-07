@@ -6,30 +6,16 @@
 <!-- Session 9 - Step 4: date pipe -->
 <p>Term starts: {{ startDate | date:'fullDate' }}</p>
 
-<!-- Session 8 - Step 3 + Exercise 6: statistics -->
-<p>
-  Enrolled: {{ students().length }}
-  — Passed: {{ passCount() }}
-  — Failed: {{ failCount() }}
-  — Average: {{ classAverage() | number:'1.2-2' }}
-</p>
-
-<!-- Session 9 - Step 3 + Exercise 10: percent and currency pipes -->
-<p>
-  Pass rate: {{ passRate() | percent }}
-  — Fees: {{ totalFees() | currency:'XAF':'code' }}
-</p>
-
-<!-- Session 8 - Exercise 8: top student -->
-@if (top(); as m) {
-  <p>Top student: {{ m.name }} ({{ m.average }}/20)</p>
-}
+<!-- Session 10 - Step 4: the statistics now have their own component -->
+<app-statistics />
 
 <!-- Session 7 - Step 6 + Exercises 7 and 9 -->
 <input #field placeholder="Student name" (keyup.enter)="add(field)" />
-<button (click)="add(field)" [disabled]="students().length >= 5">Add</button>
+<button (click)="add(field)" [disabled]="directory.students().length >= 5">Add</button>
 <!-- Session 8 - Exercise 10 -->
-<button (click)="reset()">Reset</button>
+<button (click)="directory.reset()">Reset</button>
+<!-- Session 10 - Exercise 6: remove all -->
+<button (click)="directory.clear()">Remove all</button>
 
 <!-- Session 8 - Steps 1 and 4 + Exercise 7 -->
 <p>
@@ -41,16 +27,32 @@
   </label>
 </p>
 
-<!-- Session 8 - Step 2: filtered list -->
+<!-- Session 10 - Exercise 9: counter above the list -->
+<app-counter />
+
+<!-- Session 8 - Step 2: filtered list. Session 10 - Step 5: no more (removeClick) -->
 <div class="liste">
   @for (e of filteredStudents(); track e.id) {
-    <app-carte [student]="e" (removeClick)="remove($event)" (bonus)="addPoint($event)" />
+    <app-carte [student]="e" />
   } @empty {
     <p>No student found.</p>
   }
 </div>
 
+<!-- Session 10 - Exercise 9: counter below the list -->
+<app-counter />
+
+<!-- Session 10 - Exercise 8: history -->
+<h2>History</h2>
+<ul>
+  @for (m of logbook.messages(); track $index) {
+    <li>{{ m }}</li>
+  } @empty {
+    <li>Nothing yet.</li>
+  }
+</ul>
+
 <!-- Session 9 - Exercise 6: debug with the json pipe -->
-<pre>{{ students() | json }}</pre>
+<pre>{{ directory.students() | json }}</pre>
 
 <router-outlet />

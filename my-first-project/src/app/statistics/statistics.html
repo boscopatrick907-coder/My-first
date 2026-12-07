@@ -1,0 +1,18 @@
+<!-- Session 8 - Step 3 + Exercise 6, Session 9 - Step 1 -->
+<p>
+  Enrolled: {{ directory.students().length }}
+  — Passed: {{ directory.passCount() }}
+  — Failed: {{ directory.failCount() }}
+  — Average: {{ directory.classAverage() | number:'1.2-2' }}
+</p>
+
+<!-- Session 9 - Step 3 + Exercise 10 -->
+<p>
+  Pass rate: {{ directory.passRate() | percent }}
+  — Fees: {{ directory.totalFees() | currency:'XAF':'code' }}
+</p>
+
+<!-- Session 10 - Exercise 7: top student -->
+@if (directory.top(); as m) {
+  <p>Top student: {{ m.name }} ({{ m.average }}/20)</p>
+}
